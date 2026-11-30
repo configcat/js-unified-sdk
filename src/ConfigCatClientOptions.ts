@@ -249,8 +249,9 @@ export abstract class OptionsBase {
       }
 
       if (options.requestTimeoutMs != null) {
+        const minValue = 0, maxValue = 2147483647;
         this.requestTimeoutMs = ensureNumberArgInRange(options.requestTimeoutMs, optionsArgName,
-          "greater than 0", value => value > 0, ".requestTimeoutMs");
+          `between ${minValue} and ${maxValue}`, value => isNumberInRange(value, minValue, maxValue), ".requestTimeoutMs");
       }
 
       if (options.dataGovernance != null) {

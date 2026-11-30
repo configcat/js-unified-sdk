@@ -14,7 +14,7 @@ describe("Options", () => {
   it("ManualPollOptions initialization With -1 requestTimeoutMs ShouldThrowError", () => {
     expect(() => {
       createManualPollOptions("APIKEY", { requestTimeoutMs: -1 });
-    }).to.throw(RangeError, "Invalid property `options.requestTimeoutMs`. Expected a value greater than 0, got -1.");
+    }).to.throw(RangeError, "Invalid property `options.requestTimeoutMs`. Expected a value between 0 and 2147483647, got -1.");
   });
 
   it("ManualPollOptions initialization With undefined 'defaultCacheFactory' Should init with InMemoryCache", () => {
@@ -69,7 +69,7 @@ describe("Options", () => {
   it("AutoPollOptions initialization With -1 requestTimeoutMs ShouldThrowError", () => {
     expect(() => {
       createAutoPollOptions("APIKEY", { requestTimeoutMs: -1 });
-    }).to.throw(RangeError, "Invalid property `options.requestTimeoutMs`. Expected a value greater than 0, got -1.");
+    }).to.throw(RangeError, "Invalid property `options.requestTimeoutMs`. Expected a value between 0 and 2147483647, got -1.");
   });
 
   it("AutoPollOptions initialization With 'sdkKey' Should create an instance, defaults OK", () => {
@@ -245,7 +245,7 @@ describe("Options", () => {
   it("LazyLoadOptions initialization With -1 requestTimeoutMs ShouldThrowError", () => {
     expect(() => {
       createLazyLoadOptions("APIKEY", { requestTimeoutMs: -1 });
-    }).to.throw(RangeError, "Invalid property `options.requestTimeoutMs`. Expected a value greater than 0, got -1.");
+    }).to.throw(RangeError, "Invalid property `options.requestTimeoutMs`. Expected a value between 0 and 2147483647, got -1.");
   });
 
   it("LazyLoadOptions initialization With undefined 'defaultCacheFactory' Should set to InMemoryCache", () => {
