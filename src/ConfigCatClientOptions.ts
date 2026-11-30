@@ -351,7 +351,11 @@ export function isCdnUrl(url: string): boolean {
     index = url.lastIndexOf(PROXY_PATH_SEGMENT, url.length - PROXY_PATH_SEGMENT.length);
     return index < 0;
   } else {
-    const decodedPathSegments = url.substring(index + 1).split("/").map(item => decodeURIComponent(item));
+    let decodedPathSegments = url.substring(index + 1).split("/");
+    try {
+      // NOTE: `decodeURIComponent` may throw on malformed escapes.
+      decodedPathSegments = decodedPathSegments.map(item => decodeURIComponent(item));
+    } catch { return false; }
     return decodedPathSegments.indexOf(PROXY_PATH_SEGMENT.slice(1, PROXY_PATH_SEGMENT.length - 1)) < 0;
   }
 }
