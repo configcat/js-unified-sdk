@@ -7,13 +7,20 @@ export class AbortToken {
   get aborted(): boolean { return !this.callbacks; }
 
   abort(): void {
-    if (!this.aborted) {
-      const callbacks = this.callbacks!;
-      this.callbacks = void 0;
-      for (const callback of callbacks) {
+    if (this.aborted) return;
+
+    let errors: any[] | undefined;
+    const callbacks = this.callbacks!;
+    this.callbacks = void 0;
+    for (const callback of callbacks) {
+      try {
         callback();
+      } catch (err) {
+        (errors ??= []).push(err);
       }
     }
+
+    if (errors) throw createAggregateError(errors);
   }
 
   registerCallback(callback: () => void): () => void {
@@ -454,6 +461,12 @@ export class LazyString<TState = any> {
 }
 
 export type Message = { toString(): string };
+
+/* Errors */
+
+export const createAggregateError = typeof AggregateError === "function"
+  ? (errors: any[]) => AggregateError(errors)
+  : (errors: any[]): any => errors.pop();
 
 /* Utility types */
 

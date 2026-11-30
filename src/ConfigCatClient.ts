@@ -13,7 +13,7 @@ import type { EvaluationDetails, IRolloutEvaluator, SettingKeyValue, SettingType
 import { checkSettingsAvailable, evaluate, evaluateAll, evaluationDetailsFromDefaultValue, findKeyAndValue, getEvaluationErrorCode, RolloutEvaluator } from "./RolloutEvaluator";
 import type { IUser } from "./User";
 import { getUserAttributes } from "./User";
-import { createMap, createWeakRef, ensureEnumArg, ensureObjectArg, ensureStringArg, errorToString, hasAnyOwnProperties, isObject, shallowClone, startsWith, throwInvalidArg, toStringSafe } from "./Utils";
+import { createAggregateError, createMap, createWeakRef, ensureEnumArg, ensureObjectArg, ensureStringArg, errorToString, hasAnyOwnProperties, isObject, shallowClone, startsWith, throwInvalidArg, toStringSafe } from "./Utils";
 
 /** ConfigCat SDK client. */
 export interface IConfigCatClient extends IProvidesHooks {
@@ -357,14 +357,11 @@ export class ConfigCatClient implements IConfigCatClient {
         ConfigCatClient.close(instance.configService, instance.options.logger, instance.hooks);
         instance.suppressFinalize();
       } catch (err) {
-        errors ??= [];
-        errors.push(err);
+        (errors ??= []).push(err);
       }
     }
 
-    if (errors) {
-      throw typeof AggregateError === "function" ? AggregateError(errors) : errors.pop();
-    }
+    if (errors) throw createAggregateError(errors);
   }
 
   async getValueAsync<T extends SettingValue>(key: string, defaultValue: T, user?: IUser): Promise<SettingTypeOf<T>> {
@@ -452,7 +449,7 @@ export class ConfigCatClient implements IConfigCatClient {
 
     if (evaluationErrors?.length) {
       this.options.logger.settingEvaluationError("getAllValuesAsync", "evaluation result",
-        typeof AggregateError === "function" ? AggregateError(evaluationErrors) : evaluationErrors.pop());
+        createAggregateError(evaluationErrors));
     }
 
     for (const evaluationDetail of evaluationDetailsArray) {
@@ -480,7 +477,7 @@ export class ConfigCatClient implements IConfigCatClient {
 
     if (evaluationErrors?.length) {
       this.options.logger.settingEvaluationError("getAllValueDetailsAsync", "evaluation result",
-        typeof AggregateError === "function" ? AggregateError(evaluationErrors) : evaluationErrors.pop());
+        createAggregateError(evaluationErrors));
     }
 
     for (const evaluationDetail of evaluationDetailsArray) {
