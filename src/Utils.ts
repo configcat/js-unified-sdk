@@ -45,15 +45,21 @@ export class AbortToken {
 export function delay(delayMs: number, abortToken?: AbortToken | null): Promise<boolean> {
   let timerId: ReturnType<typeof setTimeout>;
   return new Promise<boolean>(resolve => {
+    let isAborted: boolean | undefined;
+
+    // NOTE: The callback runs synchronously if the token is already aborted.
     const unregisterAbortCallback = abortToken?.registerCallback(() => {
+      isAborted = true;
       clearTimeout(timerId);
       resolve(false);
     });
 
-    timerId = setTimeout(() => {
-      unregisterAbortCallback?.();
-      resolve(true);
-    }, delayMs);
+    if (!isAborted) {
+      timerId = setTimeout(() => {
+        unregisterAbortCallback?.();
+        resolve(true);
+      }, delayMs);
+    }
   });
 }
 
