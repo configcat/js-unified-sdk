@@ -423,10 +423,6 @@ export class LazyLoadOptions extends OptionsBase {
         this.cacheTimeToLiveSeconds = ensureNumberArgInRange(options.cacheTimeToLiveSeconds, optionsArgName,
           `between ${minValue} and ${maxValue}`, value => isNumberInRange(value, minValue, maxValue), ".cacheTimeToLiveSeconds");
       }
-
-      if (options.cacheTimeToLiveSeconds != null) {
-        this.cacheTimeToLiveSeconds = options.cacheTimeToLiveSeconds;
-      }
     }
   }
 
