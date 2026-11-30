@@ -171,10 +171,17 @@
     "workerd": "^1.20260402.1"
   },
   "overrides": {
-    "@graphql-tools/utils": "^12.0.1",
-    "basic-ftp": "^6.2.1",
-    "serialize-javascript": "^7.0.5",
-    "uuid": "^11.1.1"
+    "mocha": {
+      "serialize-javascript": "^7.1.4"
+    },
+    "mockttp": {
+      "@graphql-tools/utils": "^12.0.1",
+      "basic-ftp": "^6.2.1",
+      "uuid": "^11.1.1"
+    },
+    "nyc": {
+      "uuid": "^11.1.1"
+    }
   },
   "repository": {
     "type": "git",
