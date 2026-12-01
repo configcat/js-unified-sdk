@@ -424,6 +424,10 @@ export function toHexString(int32Array: number[], count?: number): string {
   return result;
 }
 
+export function numberToCanonicalString(value: number): string {
+  return String(value);
+}
+
 /* Data parsing */
 
 export function parseIntStrict(value: string): number {
