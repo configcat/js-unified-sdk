@@ -666,7 +666,7 @@ export class ConfigCatClient implements IConfigCatClient {
 const configCatClientPrototype = ConfigCatClient.prototype;
 configCatClientPrototype.addListener = configCatClientPrototype.on;
 configCatClientPrototype.off = configCatClientPrototype.removeListener;
-/* eslint-enabled @typescript-eslint/unbound-method */
+/* eslint-enable @typescript-eslint/unbound-method */
 
 class Snapshot implements IConfigCatClientSnapshot {
   private readonly defaultUser: IUser | undefined;
