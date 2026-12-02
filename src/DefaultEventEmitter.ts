@@ -206,4 +206,4 @@ export class DefaultEventEmitter implements IEventEmitter {
 const defaultEventEmitterPrototype = DefaultEventEmitter.prototype;
 defaultEventEmitterPrototype.addListener = defaultEventEmitterPrototype.on;
 defaultEventEmitterPrototype.off = defaultEventEmitterPrototype.removeListener;
-/* eslint-enabled @typescript-eslint/unbound-method */
+/* eslint-enable @typescript-eslint/unbound-method */
