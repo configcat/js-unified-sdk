@@ -129,7 +129,7 @@ export class Hooks implements IProvidesHooks {
 const hooksPrototype = Hooks.prototype;
 hooksPrototype.addListener = hooksPrototype.on;
 hooksPrototype.off = hooksPrototype.removeListener;
-/* eslint-enabled @typescript-eslint/unbound-method */
+/* eslint-enable @typescript-eslint/unbound-method */
 
 // Strong back-references to the client instance must be avoided so GC can collect it when user doesn't have references to it any more.
 // E.g. if a strong reference chain like AutoPollConfigService -> ... -> ConfigCatClient existed, the client instance could not be collected

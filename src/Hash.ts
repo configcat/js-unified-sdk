@@ -1,4 +1,4 @@
-import { createMap, toHexString, utf8Encode } from "./Utils";
+import { toHexString, utf8Encode } from "./Utils";
 
 export function sha1(msg: string) {
   function rotate_left(n: number, s: number) {
@@ -113,12 +113,16 @@ export function sha256(msgUtf8: string) {
     // Round constants: first 32 bits of the fractional parts of the cube roots of the first 64 primes
     k = [];
 
-    var isComposite = createMap<number, number>();
+    // Bitmap for numbers up to the 64th prime (311)
+    var isComposite = Array<number>(10); // no need to zero-initialize as bitwise operations coerce `undefined` to 0.
+
     for (var candidate = 2, primeCounter = 0; primeCounter < 64; candidate++) {
-      if (!isComposite[candidate]) {
-        for (i = 0; i < 313; i += candidate) {
-          isComposite[i] = candidate;
+      if (!(isComposite[candidate >> 5] & (1 << (candidate & 31)))) {
+        // Mark multiples starting at candidate^2 (smaller multiples already have a smaller factor).
+        for (var m = candidate * candidate; m <= 311; m += candidate) {
+          isComposite[m >> 5] |= 1 << (m & 31);
         }
+
         hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
         k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
       }
@@ -137,8 +141,8 @@ export function sha256(msgUtf8: string) {
     j = msgUtf8.charCodeAt(i);
     words[i >> 2] |= j << ((3 - i) % 4) * 8;
   }
-  words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
-  words[words[lengthProperty]] = (asciiBitLength)
+  words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+  words[words[lengthProperty]] = asciiBitLength | 0;
 
   // process each chunk
   for (j = 0; j < words[lengthProperty];) {

@@ -132,4 +132,4 @@ export class NullEventEmitter implements IEventEmitter {
 const nullEventEmitterPrototype = NullEventEmitter.prototype;
 nullEventEmitterPrototype.addListener = nullEventEmitterPrototype.on;
 nullEventEmitterPrototype.off = nullEventEmitterPrototype.removeListener;
-/* eslint-enabled @typescript-eslint/unbound-method */
+/* eslint-enable @typescript-eslint/unbound-method */

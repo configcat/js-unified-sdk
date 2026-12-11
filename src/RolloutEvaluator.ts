@@ -10,7 +10,7 @@ import { parse as parseSemVer } from "./Semver";
 import type { IUser, UserAttributeValue, WellKnownUserObjectAttribute } from "./User";
 import { getUserAttribute, getUserAttributes, getUserIdentifier } from "./User";
 import type { Message, PickWithType } from "./Utils";
-import { endsWith, ensurePrototype, errorToString, formatStringList, hasOwnProperty, isIntegerInRange, isNumber, isString, isStringArray, LazyString, parseFloatStrict, parseIntStrict, startsWith, toStringSafe, utf8Encode } from "./Utils";
+import { endsWith, ensurePrototype, errorToString, formatStringList, hasOwnProperty, isIntegerInRange, isNumber, isString, isStringArray, LazyString, numberToCanonicalString, parseFloatStrict, parseIntStrict, startsWith, toStringSafe, utf8Encode } from "./Utils";
 
 export class EvaluateContext {
   private _settingType: SettingType | UnknownSettingType | undefined = void 0;
@@ -798,7 +798,8 @@ function hashComparisonValueSlice(sliceUtf8: string, configJsonSalt: string, con
 
 function userAttributeValueToString(userAttributeValue: UserAttributeValue): string {
   return isString(userAttributeValue) ? userAttributeValue
-    : userAttributeValue instanceof Date ? String(userAttributeValue.getTime() / 1000)
+    : isNumber(userAttributeValue) ? numberToCanonicalString(userAttributeValue)
+    : userAttributeValue instanceof Date ? numberToCanonicalString(userAttributeValue.getTime() / 1000)
     : isStringArray(userAttributeValue) ? JSON.stringify(userAttributeValue)
     : toStringSafe(userAttributeValue);
 }

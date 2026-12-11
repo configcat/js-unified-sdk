@@ -7,13 +7,20 @@ export class AbortToken {
   get aborted(): boolean { return !this.callbacks; }
 
   abort(): void {
-    if (!this.aborted) {
-      const callbacks = this.callbacks!;
-      this.callbacks = void 0;
-      for (const callback of callbacks) {
+    if (this.aborted) return;
+
+    let errors: any[] | undefined;
+    const callbacks = this.callbacks!;
+    this.callbacks = void 0;
+    for (const callback of callbacks) {
+      try {
         callback();
+      } catch (err) {
+        (errors ??= []).push(err);
       }
     }
+
+    if (errors) throw createAggregateError(errors);
   }
 
   registerCallback(callback: () => void): () => void {
@@ -38,15 +45,21 @@ export class AbortToken {
 export function delay(delayMs: number, abortToken?: AbortToken | null): Promise<boolean> {
   let timerId: ReturnType<typeof setTimeout>;
   return new Promise<boolean>(resolve => {
+    let isAborted: boolean | undefined;
+
+    // NOTE: The callback runs synchronously if the token is already aborted.
     const unregisterAbortCallback = abortToken?.registerCallback(() => {
+      isAborted = true;
       clearTimeout(timerId);
       resolve(false);
     });
 
-    timerId = setTimeout(() => {
-      unregisterAbortCallback?.();
-      resolve(true);
-    }, delayMs);
+    if (!isAborted) {
+      timerId = setTimeout(() => {
+        unregisterAbortCallback?.();
+        resolve(true);
+      }, delayMs);
+    }
   });
 }
 
@@ -411,6 +424,10 @@ export function toHexString(int32Array: number[], count?: number): string {
   return result;
 }
 
+export function numberToCanonicalString(value: number): string {
+  return String(value);
+}
+
 /* Data parsing */
 
 export function parseIntStrict(value: string): number {
@@ -454,6 +471,12 @@ export class LazyString<TState = any> {
 }
 
 export type Message = { toString(): string };
+
+/* Errors */
+
+export const createAggregateError = typeof AggregateError === "function"
+  ? (errors: any[]) => AggregateError(errors)
+  : (errors: any[]): any => errors.pop();
 
 /* Utility types */
 

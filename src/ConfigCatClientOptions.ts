@@ -249,8 +249,9 @@ export abstract class OptionsBase {
       }
 
       if (options.requestTimeoutMs != null) {
+        const minValue = 0, maxValue = 2147483647;
         this.requestTimeoutMs = ensureNumberArgInRange(options.requestTimeoutMs, optionsArgName,
-          "greater than 0", value => value > 0, ".requestTimeoutMs");
+          `between ${minValue} and ${maxValue}`, value => isNumberInRange(value, minValue, maxValue), ".requestTimeoutMs");
       }
 
       if (options.dataGovernance != null) {
@@ -351,7 +352,11 @@ export function isCdnUrl(url: string): boolean {
     index = url.lastIndexOf(PROXY_PATH_SEGMENT, url.length - PROXY_PATH_SEGMENT.length);
     return index < 0;
   } else {
-    const decodedPathSegments = url.substring(index + 1).split("/").map(item => decodeURIComponent(item));
+    let decodedPathSegments = url.substring(index + 1).split("/");
+    try {
+      // NOTE: `decodeURIComponent` may throw on malformed escapes.
+      decodedPathSegments = decodedPathSegments.map(item => decodeURIComponent(item));
+    } catch { return false; }
     return decodedPathSegments.indexOf(PROXY_PATH_SEGMENT.slice(1, PROXY_PATH_SEGMENT.length - 1)) < 0;
   }
 }
@@ -418,10 +423,6 @@ export class LazyLoadOptions extends OptionsBase {
         const minValue = 1, maxValue = 2147483647;
         this.cacheTimeToLiveSeconds = ensureNumberArgInRange(options.cacheTimeToLiveSeconds, optionsArgName,
           `between ${minValue} and ${maxValue}`, value => isNumberInRange(value, minValue, maxValue), ".cacheTimeToLiveSeconds");
-      }
-
-      if (options.cacheTimeToLiveSeconds != null) {
-        this.cacheTimeToLiveSeconds = options.cacheTimeToLiveSeconds;
       }
     }
   }
